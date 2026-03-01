@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konya VKE - CFT Hesaplama Aracı</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background: #f8f9fa;
+            line-height: 1.5;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2c5aa0;
+            color: white;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            min-height: 52px;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.05em;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        .header .subtitle {
+            font-size: 0.72em;
+            opacity: 0.8;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .main-content {
+            padding: 25px;
+        }
+        
+        .samples-section {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .section-title {
+            color: #495057;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            background: #2c5aa0;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: #1e3c72;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        .btn-export {
+            background: #28a745;
+        }
+        
+        .btn-export:hover {
+            background: #218838;
+        }
+        
+        .sample-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            overflow: hidden;
+            table-layout: fixed;
+        }
+
+        .sample-table th {
+            background: #f8f9fa;
+            color: #495057;
+            padding: 10px 8px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 13px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        /* Column widths */
+        .sample-table th:nth-child(1) { width: 18%; } /* Numune ID */
+        .sample-table th:nth-child(2) { width: 11%; } /* Hayvan Türü */
+        .sample-table th:nth-child(3) { width: 10%; } /* Seyreltme */
+        .sample-table th:nth-child(4) { width: 10%; } /* Reaksiyon */
+        .sample-table th:nth-child(5) { width: 9%;  } /* ICFTU */
+        .sample-table th:nth-child(6) { width: 10%; } /* Aşı Durumu */
+        .sample-table th:nth-child(7) { width: 7%;  } /* Eşik */
+        .sample-table th:nth-child(8) { width: 13%; } /* Sonuç */
+        .sample-table th:nth-child(9) { width: 7%;  } /* İşlem */
+
+        /* Sonuç sütunu vurgusu */
+        .sample-table th:nth-child(8) {
+            background: #e8edf5;
+            color: #2c5aa0;
+            border-left: 2px solid #2c5aa0;
+            border-right: 2px solid #2c5aa0;
+        }
+        .sample-table td:nth-child(8) {
+            border-left: 2px solid #c5d3e8;
+            border-right: 2px solid #c5d3e8;
+            font-weight: 700;
+        }
+
+        /* Zebra rows */
+        .sample-table tbody tr:nth-child(even) {
+            background: #f7f9fc;
+        }
+        .sample-table tbody tr:nth-child(odd) {
+            background: #ffffff;
+        }
+
+        /* Hover */
+        .sample-table tbody tr:hover {
+            background: #edf2fb !important;
+            transition: background 0.1s;
+        }
+
+        .sample-table td {
+            padding: 5px 6px;
+            text-align: center;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 13px;
+            line-height: 1.2;
+        }
+
+        .sample-input, .sample-select {
+            width: 100%;
+            padding: 2px 4px;
+            border: 1px solid #ced4da;
+            border-radius: 3px;
+            text-align: center;
+            font-size: 13px;
+            background: white;
+            line-height: 1.2;
+        }
+        
+        .sample-input:focus, .sample-select:focus {
+            border-color: #2c5aa0;
+            outline: none;
+        }
+        
+        .result-positive {
+            background: #d4edda !important;
+            color: #155724;
+            font-weight: bold;
+        }
+        
+        .result-negative {
+            background: #f8d7da !important;
+            color: #721c24;
+            font-weight: bold;
+        }
+        
+        .threshold-20 {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .threshold-30 {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .plate-section {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .plate-visual {
+            display: grid;
+            grid-template-columns: 30px repeat(12, 1fr);
+            grid-template-rows: 25px 25px repeat(8, 30px);
+            gap: 2px;
+            max-width: 700px;
+            margin: 15px auto;
+            padding: 15px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .plate-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 500;
+            border: 1px solid #ddd;
+        }
+        
+        .plate-header {
+            background: #2c5aa0;
+            color: white;
+        }
+        
+        .plate-sample-id {
+            background: #fff3e0;
+            border: 1px solid #ff9800;
+            color: #ef6c00;
+            font-size: 9px;
+            font-weight: bold;
+        }
+        
+        .plate-sample {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+        }
+        
+        .plate-control {
+            background: #fff3e0;
+            border: 1px solid #ff9800;
+        }
+
+        .info-panel {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .info-panel h3 {
+            color: #495057;
+            margin-top: 0;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .konya-footer {
+            background: #2c5aa0;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .test-info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-group {
+                justify-content: center;
+            }
+            
+            .sample-table {
+                font-size: 13px;
+            }
+            
+            .plate-visual {
+                grid-template-columns: 30px repeat(12, 1fr);
+                grid-template-rows: 25px repeat(8, 30px);
+                gap: 2px;
+            }
+        }
+        
+        /* Stat pills */
+        .stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #f0f4fb;
+            border: 1px solid #c5d3e8;
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #495057;
+            white-space: nowrap;
+        }
+        .stat-pill span { font-size: 13px; font-weight: 700; color: #2c5aa0; }
+        .stat-pill.pos { background: #d4edda; border-color: #b8dfc7; }
+        .stat-pill.pos span { color: #155724; }
+        .stat-pill.neg { background: #f8d7da; border-color: #f1b8bc; }
+        .stat-pill.neg span { color: #721c24; }
+        .stat-pill.rate { background: #fff3cd; border-color: #ffe69c; }
+        .stat-pill.rate span { color: #856404; }
+
+        @media print {
+            .stat-pill {
+                border: 0.5pt solid #999;
+                padding: 1.5pt 6pt;
+                font-size: 7pt;
+                border-radius: 10pt;
+                background: #f0f4fb !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .stat-pill.pos { background: #d4edda !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .stat-pill.neg { background: #f8d7da !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .stat-pill.rate { background: #fff3cd !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .stat-pill span { font-size: 7.5pt; }
+        }
+
+        /* Titre dilution selector */
+        .titre-group {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        .titre-group select.sample-select {
+            flex: 1;
+        }
+        .titre-group input.sample-input {
+            flex: 1;
+            display: none;
+        }
+
+        /* Signature section (print only visible) */
+        .print-signature {
+            display: none;
+        }
+
+        /* Print Styles for PDF/Print */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm 8mm 8mm 8mm;
+            }
+
+            * { box-sizing: border-box; }
+
+            body {
+                margin: 0;
+                padding: 0;
+                background: white !important;
+                font-size: 8pt;
+                line-height: 1.2;
+                color: #000;
+            }
+
+            .container {
+                max-width: none;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+                border-radius: 0;
+            }
+
+            /* ── HEADER ── */
+            .header {
+                background: #2c5aa0 !important;
+                color: white !important;
+                padding: 4pt 10pt;
+                margin-bottom: 5pt;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10pt;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .header h1 { font-size: 10pt; margin: 0; }
+            .header .subtitle { font-size: 7pt; margin: 0; opacity: 0.85; }
+            .main-content { padding: 0 4pt; }
+
+            /* ── NUMUNE TABLOSU ── */
+            .samples-section {
+                margin: 4pt 0;
+                padding: 4pt 6pt;
+                border: 0.5pt solid #bbb;
+                border-radius: 3pt;
+            }
+            .section-header { margin-bottom: 4pt; }
+            .section-title { font-size: 8pt; }
+            .btn-group { display: none !important; }
+
+            .sample-table {
+                width: 100%;
+                margin: 2pt 0;
+                font-size: 7.5pt;
+                border-collapse: collapse;
+                border: 0.5pt solid #bbb;
+            }
+            .sample-table th {
+                padding: 2.5pt 3pt;
+                font-size: 7pt;
+                background: #e8edf5 !important;
+                color: #2c5aa0 !important;
+                border-bottom: 0.5pt solid #999;
+                border-right: 0.5pt solid #ccc;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .sample-table td {
+                padding: 2pt 3pt;
+                border-bottom: 0.5pt solid #eee;
+                border-right: 0.5pt solid #eee;
+            }
+            .sample-input, .sample-select {
+                padding: 0; font-size: 7.5pt;
+                border: none; background: transparent;
+                text-align: center; font-weight: 600;
+                width: 100%;
+            }
+
+            .sample-table th:nth-child(8) {
+                background: #e8edf5 !important;
+                color: #2c5aa0 !important;
+                border-left: 1.5pt solid #2c5aa0 !important;
+                border-right: 1.5pt solid #2c5aa0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .sample-table td:nth-child(8) {
+                border-left: 1pt solid #c5d3e8 !important;
+                border-right: 1pt solid #c5d3e8 !important;
+            }
+            .sample-table tbody tr:nth-child(even) td {
+                background: #f7f9fc !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .result-positive {
+                background: #d4edda !important; color: #155724 !important;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            .result-negative {
+                background: #f8d7da !important; color: #721c24 !important;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            .threshold-20 { background: #e3f2fd !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .threshold-30 { background: #fff3e0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+            /* ── PLAKA ── */
+            .plate-section {
+                margin: 4pt 0;
+                padding: 4pt 6pt;
+                border: 0.5pt solid #bbb;
+                border-radius: 3pt;
+                page-break-inside: avoid;
+            }
+            .plate-section .test-info-header h2 { font-size: 8pt; margin: 0 0 3pt 0; color: #2c5aa0; }
+            .plate-visual {
+                grid-template-columns: 16pt repeat(12, 1fr);
+                grid-template-rows: 13pt 13pt repeat(8, 16pt);
+                gap: 1pt;
+                max-width: none;
+                margin: 3pt auto;
+                padding: 4pt;
+            }
+            .plate-cell { font-size: 6pt; }
+            .plate-header {
+                background: #2c5aa0 !important; color: white !important;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            .plate-sample-id {
+                background: #fff3e0 !important; color: #ef6c00 !important;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            .plate-sample {
+                background: #e3f2fd !important;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            .plate-control {
+                background: #fff3e0 !important;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            .info-panel { display: none !important; }
+            .konya-brand { display: none !important; }
+
+            /* ── İMZA ALANI ── */
+            .print-signature {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 10pt;
+                margin: 6pt 4pt 4pt 4pt;
+                page-break-inside: avoid;
+            }
+            .sig-box { border-top: 0.5pt solid #000; padding-top: 3pt; font-size: 7.5pt; }
+            .sig-box .sig-title { font-weight: 600; color: #2c5aa0; }
+            .sig-box .sig-line { margin-top: 16pt; border-top: 0.5pt dashed #aaa; font-size: 6.5pt; color: #777; padding-top: 2pt; }
+
+            /* ── FOOTER ── */
+            .konya-footer {
+                background: #2c5aa0 !important;
+                color: white !important;
+                padding: 4pt 10pt;
+                font-size: 7pt;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 4pt;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .konya-footer p { margin: 0; }
+            .print-button { display: none !important; }
+
+            html, body { height: auto !important; overflow: visible !important; }
+            .container { min-height: auto !important; height: auto !important; }
+        }
+        
+        /* Print button */
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .print-button:hover {
+            background: #218838;
+        }
+        /* ── Tab bar ── */
+        .tab-bar {
+            display: flex;
+            background: #1e3c72;
+            border-bottom: 3px solid #2c5aa0;
+        }
+        .tab-bar-btn {
+            padding: 10px 28px;
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -3px;
+            transition: all 0.15s;
+            letter-spacing: 0.02em;
+        }
+        .tab-bar-btn:hover { color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.07); }
+        .tab-bar-btn.active { color: white; background: rgba(255,255,255,0.1); border-bottom: 3px solid white; }
+
+        /* ── Toolbar / Parametre Bölümü ── */
+        .toolbar {
+            display: flex;
+            align-items: stretch;
+            background: white;
+            border-bottom: 2px solid #2c5aa0;
+            box-shadow: 0 2px 6px rgba(44,90,160,0.08);
+        }
+        .toolbar-item {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 3px;
+            padding: 10px 18px;
+            border-right: 1px solid #e0e8f4;
+            min-width: 0;
+        }
+        .toolbar-item:last-of-type { border-right: none; }
+        .toolbar-item label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #2c5aa0;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+        }
+        .toolbar-item select,
+        .toolbar-item input[type="date"] {
+            padding: 4px 8px;
+            border: 1px solid #c5d3e8;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e3c72;
+            background: #f8fafd;
+            min-width: 90px;
+        }
+        .toolbar-item select:focus,
+        .toolbar-item input[type="date"]:focus {
+            outline: none;
+            border-color: #2c5aa0;
+            background: white;
+            box-shadow: 0 0 0 2px rgba(44,90,160,0.12);
+        }
+        .toolbar-readonly .toolbar-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e3c72;
+            white-space: nowrap;
+        }
+        .toolbar-sep {
+            width: 1px;
+            background: #e0e8f4;
+            align-self: stretch;
+        }
+
+        @media print {
+            .toolbar {
+                display: flex !important;
+                background: white !important;
+                border-bottom: 1pt solid #2c5aa0;
+                box-shadow: none;
+            }
+            .toolbar-item { padding: 4pt 10pt; border-right: 0.5pt solid #ddd; }
+            .toolbar-item label { font-size: 6.5pt; }
+            .toolbar-item select,
+            .toolbar-item input[type="date"],
+            .toolbar-readonly .toolbar-value { font-size: 8pt; }
+        }
+
+        /* ── Chart panel ── */
+        .chart-panel-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 20px 32px;
+        }
+        .chart-panel-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+        .wheel-container {
+            position: relative;
+            user-select: none;
+            touch-action: none;
+            flex-shrink: 0;
+            border-radius: 50%;
+            box-shadow: 0 2px 24px rgba(0,0,0,0.07), 0 0 0 1px rgba(0,0,0,0.06);
+        }
+        .wheel-container canvas {
+            position: absolute; top: 0; left: 0;
+            touch-action: none; border-radius: 50%;
+        }
+        #bgCanvas     { z-index: 1; }
+        #outerRing    { z-index: 2; cursor: grab; }
+        #outerRing:active  { cursor: grabbing; }
+        #middleRing   { z-index: 3; cursor: grab; }
+        #middleRing:active { cursor: grabbing; }
+        #centerCanvas { z-index: 4; pointer-events: none; }
+
+        @media print {
+            .tab-bar { display: none !important; }
+            #panelChart { display: none !important; }
+            #panelHesap { display: block !important; }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <button class="print-button" onclick="window.print()">🖨️ PDF / Yazdır</button>
+        <div class="header">
+            <div class="header-title">
+                <h1>Konya Veteriner Kontrol Enstitüsü</h1>
+                <p class="subtitle">CFT (Komplement Fiksasyon Testi) Hesaplama Aracı</p>
+            </div>
+        </div>
+
+        <!-- Tab bar -->
+        <div class="tab-bar">
+            <button class="tab-bar-btn active" id="tabBtnHesap" onclick="switchTab('hesap')">🧪 Hesaplama</button>
+            <button class="tab-bar-btn" id="tabBtnChart" onclick="switchTab('chart')">🎯 CFT Chart</button>
+        </div>
+
+        <!-- Parametre bölümü -->
+        <div class="toolbar" id="toolbarHesap">
+            <div class="toolbar-item">
+                <label>📅 Tarih</label>
+                <input type="date" id="testDate">
+            </div>
+            <div class="toolbar-item">
+                <label>Referans Titre</label>
+                <select id="refDilution" onchange="calculateAll()">
+                    <option value="5">1:5</option>
+                    <option value="10">1:10</option>
+                    <option value="20">1:20</option>
+                    <option value="40">1:40</option>
+                    <option value="80">1:80</option>
+                    <option value="160">1:160</option>
+                    <option value="320" selected>1:320</option>
+                    <option value="640">1:640</option>
+                    <option value="1280">1:1280</option>
+                    <option value="2560">1:2560</option>
+                    <option value="5120">1:5120</option>
+                    <option value="10240">1:10240</option>
+                </select>
+            </div>
+            <div class="toolbar-item">
+                <label>Reaksiyon</label>
+                <select id="refReaction" onchange="calculateAll()">
+                    <option value="1">+</option>
+                    <option value="2">++</option>
+                    <option value="3">+++</option>
+                    <option value="4" selected>++++</option>
+                </select>
+            </div>
+            <div class="toolbar-item toolbar-readonly">
+                <label>ICFTU =</label>
+                <span class="toolbar-value">1000</span>
+            </div>
+            <input type="hidden" id="refICFTU" value="1000">
+            <div class="toolbar-item toolbar-readonly">
+                <label>E =</label>
+                <span class="toolbar-value" id="refFormulaBox">1000 × 2<sup>(Δt+Δj/4)</sup></span>
+            </div>
+            <span id="refFormulaDisplay" style="display:none"></span>
+        </div>
+
+        <div id="panelHesap" class="tab-panel active">
+        <div class="main-content">
+
+            <div class="samples-section">
+                <div class="section-header">
+                    <h2 class="section-title">🧪 Numune Hesaplamaları</h2>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <div class="stat-pill"><span id="statTotal">0</span> Toplam</div>
+                        <div class="stat-pill pos"><span id="statPos">0</span> POZİTİF</div>
+                        <div class="stat-pill neg"><span id="statNeg">0</span> NEGATİF</div>
+
+                        <div class="btn-group">
+                            <button class="btn" onclick="addSample()">➕ Numune Ekle</button>
+                            <button class="btn btn-secondary" onclick="clearAllSamples()">🗑️ Tümünü Temizle</button>
+                            <button class="btn btn-export" onclick="exportResults()">📄 Rapor İndir</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="sample-table">
+                    <thead>
+                        <tr>
+                            <th>Numune ID</th>
+                            <th>Hayvan Türü</th>
+                            <th>Seyreltme</th>
+                            <th>Reaksiyon</th>
+                            <th>ICFTU</th>
+                            <th>Aşı Durumu</th>
+                            <th>Eşik</th>
+                            <th>Sonuç</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="samplesTableBody">
+                        <!-- Dynamic rows will be added here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="plate-section">
+                <div class="test-info-header">
+                    <h2>🔵 96-Kuyucuklu Plaka Düzeni</h2>
+                </div>
+                <div class="plate-visual" id="plateVisual">
+                    <!-- Plate visualization will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <h3>ℹ️ Hesaplama Bilgileri</h3>
+                <p><strong>ICFTU:</strong> Titre + Reaksiyon kombinasyonuna göre referans tablosundan otomatik okunur (WOAH/OIE CFT standartları).</p>
+                <p><strong>Pozitiflik Eşikleri:</strong> Aşısız hayvanlar: ICFTU ≥ 20 → POZİTİF &nbsp;|&nbsp; Aşılı hayvanlar: ICFTU ≥ 30 → POZİTİF</p>
+                <p><strong>Reaksiyon Derecelendirmesi:</strong> + (zayıf) → ++ → +++ → ++++ (tam fiksasyon)</p>
+            </div>
+        </div>
+
+        </div><!-- /main-content -->
+        </div><!-- /panelHesap -->
+
+        <!-- CFT Chart Panel -->
+        <div id="panelChart" class="tab-panel" style="display:none;">
+            <div class="chart-panel-body">
+                <h2 class="chart-panel-title">CFT Hesaplama Cetveli</h2>
+
+                <div class="wheel-container" id="wheelContainer">
+                    <canvas id="bgCanvas"></canvas>
+                    <canvas id="outerRing"></canvas>
+                    <canvas id="middleRing"></canvas>
+                    <canvas id="centerCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="print-signature">
+            <div class="sig-box">
+                <div class="sig-title">Testi Yapan</div>
+                <div class="sig-line">İmza / Tarih</div>
+            </div>
+            <div class="sig-box">
+                <div class="sig-title">Kontrol Eden</div>
+                <div class="sig-line">İmza / Tarih</div>
+            </div>
+            <div class="sig-box">
+                <div class="sig-title">Onaylayan (Lab. Sorumlusu)</div>
+                <div class="sig-line">İmza / Tarih</div>
+            </div>
+        </div>
+
+        <div class="konya-footer">
+            <p><strong>Konya Veteriner Kontrol Enstitüsü</strong> • Bakteriyoloji Laboratuvarı</p>
+            <p id="footerDate" style="font-size:0.85em; opacity:0.85;"></p>
+        </div>
+    </div>
+
+    <script>
+        let sampleCounter = 0;
+        let samples = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('testDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('footerDate').textContent = 'ISO/IEC 17025 Akreditasyonu • WOAH Standartları • Brucella CFT Testi';
+            createPlateVisual();
+            for (let i = 0; i < 9; i++) addSample();
+            calculateAll();
+        });
+
+        function calculateAll() {
+            updateFormulaDisplay();
+            samples.forEach(sample => {
+                calculateSample(sample.id);
+            });
+            updateSummaryStats();
+        }
+
+        function updateSummaryStats() {
+            const total = samples.length;
+            const pos = samples.filter(s => s.result === 'POZİTİF').length;
+            const neg = samples.filter(s => s.result === 'NEGATİF').length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statPos').textContent = pos;
+            document.getElementById('statNeg').textContent = neg;
+        }
+
+        // ICFTU Formula: E = refICFTU × 2^(Δt + Δj/4)
+        // Δt = log2(dilution / refDilution)
+        // Δj = (reaction-1) - (refReaction-1)  [0-indexed]
+        function getRef() {
+            return {
+                dilution: parseInt(document.getElementById('refDilution').value) || 320,
+                reaction: parseInt(document.getElementById('refReaction').value) || 4,
+                icftu: parseFloat(document.getElementById('refICFTU').value) || 1000
+            };
+        }
+
+        function lookupICFTU(dilution, reaction) {
+            if (!dilution || !reaction) return null;
+            const ref = getRef();
+            const deltaT = Math.log2(dilution / ref.dilution);
+            const deltaJ = (reaction - 1) - (ref.reaction - 1);
+            const icftu = ref.icftu * Math.pow(2, deltaT + deltaJ / 4);
+            return Math.round(icftu * 10) / 10;
+        }
+
+        function updateFormulaDisplay() {
+            const ref = getRef();
+            const box = document.getElementById('refFormulaBox');
+            if (box) box.innerHTML = `${ref.icftu} × 2<sup>(Δt+Δj/4)</sup>`;
+        }
+
+        function addSample() {
+            sampleCounter++;
+            const sampleId = sampleCounter;
+
+            const sample = {
+                id: sampleId,
+                sampleName: '',
+                animalType: 'Sığır',
+                dilution: 5,
+                reaction: 1,
+                icftu: 9.3,
+                vaccinationStatus: 'Aşısız',
+                threshold: 20,
+                result: 'NEGATİF'
+            };
+
+            samples.push(sample);
+
+            const tbody = document.getElementById('samplesTableBody');
+            const row = tbody.insertRow();
+            row.id = `sample-${sampleId}`;
+
+            row.innerHTML = `
+                <td><input type="text" class="sample-input" value="" placeholder="Numune ID" onchange="updateSampleName(${sampleId}, this.value)"></td>
+                <td>
+                    <select class="sample-select" onchange="updateAnimalType(${sampleId}, this.value)">
+                        <option value="Sığır">Sığır</option>
+                        <option value="Koyun">Koyun</option>
+                        <option value="Keçi">Keçi</option>
+                        <option value="Domuz">Domuz</option>
+                        <option value="Köpek">Köpek</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="sample-select" id="dilution-${sampleId}" onchange="updateDilution(${sampleId}, this.value)">
+                        <option value="5">1:5</option>
+                        <option value="10">1:10</option>
+                        <option value="20">1:20</option>
+                        <option value="40">1:40</option>
+                        <option value="80">1:80</option>
+                        <option value="160">1:160</option>
+                        <option value="320">1:320</option>
+                        <option value="640">1:640</option>
+                        <option value="1280">1:1280</option>
+                        <option value="2560">1:2560</option>
+                        <option value="5120">1:5120</option>
+                        <option value="10240">1:10240</option>
+                    </select>
+                </td>
+                <td>
+                    <select class="sample-select" id="reaction-${sampleId}" onchange="updateReaction(${sampleId}, this.value)">
+                        <option value="1">+</option>
+                        <option value="2">++</option>
+                        <option value="3">+++</option>
+                        <option value="4">++++</option>
+                    </select>
+                </td>
+                <td class="icftu-cell" id="icftu-${sampleId}">9.3</td>
+                <td>
+                    <select class="sample-select" onchange="updateVaccinationStatus(${sampleId}, this.value)">
+                        <option value="Aşısız">Aşısız</option>
+                        <option value="Aşılı">Aşılı</option>
+                    </select>
+                </td>
+                <td class="threshold-cell" id="threshold-${sampleId}">20</td>
+                <td class="result-cell" id="result-${sampleId}">NEGATİF</td>
+                <td><button class="btn btn-secondary" onclick="removeSample(${sampleId})">🗑️</button></td>
+            `;
+
+            calculateSample(sampleId);
+            updatePlateVisual();
+            updateSummaryStats();
+        }
+
+        function removeSample(sampleId) {
+            samples = samples.filter(s => s.id !== sampleId);
+            document.getElementById(`sample-${sampleId}`).remove();
+            updatePlateVisual();
+            updateSummaryStats();
+        }
+
+        function updateSampleName(sampleId, name) {
+            const sample = samples.find(s => s.id === sampleId);
+            if (sample) {
+                sample.sampleName = name;
+                updatePlateVisual(); // Update plate visualization
+            }
+        }
+
+        function updateAnimalType(sampleId, type) {
+            const sample = samples.find(s => s.id === sampleId);
+            if (sample) sample.animalType = type;
+        }
+
+        function updateDilution(sampleId, value) {
+            const sample = samples.find(s => s.id === sampleId);
+            if (!sample) return;
+            sample.dilution = parseInt(value) || 5;
+            calculateSample(sampleId);
+            updateSummaryStats();
+        }
+
+        function updateReaction(sampleId, value) {
+            const sample = samples.find(s => s.id === sampleId);
+            if (!sample) return;
+            sample.reaction = parseInt(value) || 1;
+            calculateSample(sampleId);
+            updateSummaryStats();
+        }
+
+        function updateVaccinationStatus(sampleId, status) {
+            const sample = samples.find(s => s.id === sampleId);
+            if (sample) {
+                sample.vaccinationStatus = status;
+                calculateSample(sampleId);
+                updateSummaryStats();
+            }
+        }
+
+        function calculateSample(sampleId) {
+            const sample = samples.find(s => s.id === sampleId);
+            if (!sample) return;
+
+            const icftu = lookupICFTU(sample.dilution, sample.reaction);
+            const threshold = sample.vaccinationStatus === 'Aşılı' ? 30 : 20;
+            const result = (icftu !== null && icftu >= threshold) ? 'POZİTİF' : 'NEGATİF';
+
+            sample.icftu = icftu !== null ? icftu : 0;
+            sample.threshold = threshold;
+            sample.result = result;
+
+            const icftuEl = document.getElementById(`icftu-${sampleId}`);
+            if (icftuEl) icftuEl.textContent = icftu !== null ? (icftu % 1 === 0 ? icftu : icftu.toFixed(1)) : '—';
+
+            const thEl = document.getElementById(`threshold-${sampleId}`);
+            if (thEl) {
+                thEl.textContent = threshold;
+                thEl.className = threshold === 30 ? 'threshold-cell threshold-30' : 'threshold-cell threshold-20';
+            }
+
+            const resultCell = document.getElementById(`result-${sampleId}`);
+            if (resultCell) {
+                resultCell.textContent = result;
+                resultCell.className = result === 'POZİTİF' ? 'result-cell result-positive' : 'result-cell result-negative';
+            }
+        }
+
+        function clearAllSamples() {
+            if (confirm('Tüm numuneleri silmek istediğinizden emin misiniz?')) {
+                samples = [];
+                document.getElementById('samplesTableBody').innerHTML = '';
+                sampleCounter = 0;
+                updatePlateVisual();
+                updateSummaryStats();
+            }
+        }
+
+        function createPlateVisual() {
+            const plateVisual = document.getElementById('plateVisual');
+            plateVisual.innerHTML = '';
+            
+            // First row - Column numbers
+            plateVisual.appendChild(createPlateCell('', 'plate-cell'));
+            for (let col = 1; col <= 12; col++) {
+                plateVisual.appendChild(createPlateCell(col.toString(), 'plate-cell plate-header'));
+            }
+            
+            // Second row - Sample IDs (new row)
+            plateVisual.appendChild(createPlateCell('ID', 'plate-cell plate-header'));
+            for (let col = 1; col <= 12; col++) {
+                let content = '';
+                let className = 'plate-cell plate-sample-id';
+                
+                if (col === 10) {
+                    content = 'Pos';
+                } else if (col === 11) {
+                    content = 'Neg';
+                } else if (col === 12) {
+                    content = 'Ag';
+                } else if (col <= 9) {
+                    // Show sample ID for columns 1-9
+                    const sampleForColumn = samples.find((sample, index) => (index % 9) + 1 === col);
+                    content = sampleForColumn && sampleForColumn.sampleName ? sampleForColumn.sampleName : '';
+                }
+                
+                plateVisual.appendChild(createPlateCell(content, className, `sample-id-${col}`));
+            }
+            
+            // Dilution rows (A-H)
+            const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+            const dilutions = ['1:5', '1:10', '1:20', '1:40', '1:80', '1:160', '1:320'];
+            
+            for (let rowIdx = 0; rowIdx < 8; rowIdx++) {
+                // Row header
+                plateVisual.appendChild(createPlateCell(rows[rowIdx], 'plate-cell plate-header'));
+                
+                // Data cells
+                for (let col = 1; col <= 12; col++) {
+                    let content = '';
+                    let className = 'plate-cell';
+                    
+                    if (rowIdx === 7) { // H row - ACA
+                        content = 'AKA';
+                        className += ' plate-control';
+                    } else if (col === 10) { // Positive control
+                        content = 'Pos';
+                        className += ' plate-control';
+                    } else if (col === 11) { // Negative control
+                        content = 'Neg';
+                        className += ' plate-control';
+                    } else if (col === 12) { // Antigen control
+                        content = 'Ag';
+                        className += ' plate-control';
+                    } else if (col <= 9 && rowIdx < 7) { // Test samples
+                        content = dilutions[rowIdx];
+                        className += ' plate-sample';
+                    }
+                    
+                    plateVisual.appendChild(createPlateCell(content, className));
+                }
+            }
+        }
+
+        function createPlateCell(content, className, id = null) {
+            const cell = document.createElement('div');
+            cell.className = className;
+            cell.textContent = content;
+            if (id) {
+                cell.id = id;
+            }
+            return cell;
+        }
+
+        function updatePlateVisual() {
+            // Update only the sample ID row
+            for (let col = 1; col <= 9; col++) {
+                const cellId = `sample-id-${col}`;
+                const cell = document.getElementById(cellId);
+                if (cell) {
+                    const sampleForColumn = samples.find((sample, index) => (index % 9) + 1 === col);
+                    if (sampleForColumn && sampleForColumn.sampleName && sampleForColumn.sampleName.trim() !== '') {
+                        cell.textContent = sampleForColumn.sampleName;
+                    } else {
+                        cell.textContent = '';
+                    }
+                }
+            }
+        }
+
+        function exportResults() {
+            const testDate = document.getElementById('testDate').value;
+            const ref = getRef();
+            const rxLabels = {1:'+', 2:'++', 3:'+++', 4:'++++' };
+
+            let csvContent = "\uFEFF";
+            csvContent += "Konya Veteriner Kontrol Enstitüsü - CFT Test Sonuçları\n";
+            csvContent += `Test Tarihi:,${testDate}\n`;
+            csvContent += `Referans Nokta:,1:${ref.dilution} / ${rxLabels[ref.reaction]} = ${ref.icftu} ICFTU\n\n`;
+            csvContent += "Numune ID,Hayvan Türü,Seyreltme,Reaksiyon,ICFTU,Aşı Durumu,Eşik,Sonuç\n";
+
+            samples.forEach(sample => {
+                csvContent += `${sample.sampleName},${sample.animalType},1:${sample.dilution},${rxLabels[sample.reaction] || sample.reaction},${sample.icftu},${sample.vaccinationStatus},${sample.threshold},${sample.result}\n`;
+            });
+
+            const total = samples.length;
+            const pos = samples.filter(s => s.result === 'POZİTİF').length;
+            const neg = samples.filter(s => s.result === 'NEGATİF').length;
+
+            csvContent += `\nToplam Numune:,${total}\n`;
+            csvContent += `Pozitif Sonuç:,${pos}\n`;
+            csvContent += `Negatif Sonuç:,${neg}\n`;
+            csvContent += `Pozitiflik Oranı:,${total > 0 ? ((pos / total) * 100).toFixed(1) : 0}%\n`;
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.setAttribute('href', URL.createObjectURL(blob));
+            link.setAttribute('download', `KonyaVKE_CFT_Rapor_${testDate || 'Tarihsiz'}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+    <script>
+    // ── Tab switching ──
+    function switchTab(tab) {
+        document.getElementById('panelHesap').style.display = tab === 'hesap' ? '' : 'none';
+        document.getElementById('panelChart').style.display = tab === 'chart' ? '' : 'none';
+        document.getElementById('tabBtnHesap').classList.toggle('active', tab === 'hesap');
+        document.getElementById('tabBtnChart').classList.toggle('active', tab === 'chart');
+        document.getElementById('toolbarHesap').style.display = tab === 'hesap' ? '' : 'none';
+        if (tab === 'chart') { initWheel(); }
+    }
+
+    // ── Wheel / CFT Chart ──
+    let wheelInited = false;
+    let wheelSize, wheelCx, wheelCy;
+    const wheelDPR = Math.min(window.devicePixelRatio || 1, 3);
+    let outerAngle = 0, middleAngle = 0;
+
+    const sensEML = [
+        9.3,11.1,13.1,15.6,18.6,22.1,26.3,31.25,37.2,44.2,
+        52.6,62.5,74.3,88.4,105,125,148.7,176.8,210.2,250,
+        297.3,353,420,500,595,707,841,1000,1188,
+        1414,1682,2000,2378,2828,3364,4000,4757,5657,6728,8000
+    ];
+    const titers = ['1:5','1:10','1:20','1:40','1:80','1:160','1:320','1:640','1:1280','1:2560'];
+    const titerReactions = [];
+    titers.forEach(titer => {
+        ['+','++','+++','++++'].forEach((reaction, ri) => {
+            titerReactions.push({ label: titer+' '+reaction, titer, reaction, isFirst: ri === 0 });
+        });
+    });
+
+    function initWheel() {
+        const container = document.getElementById('wheelContainer');
+        const avail = Math.min(container.parentElement.offsetWidth - 40, 520);
+        wheelSize = Math.max(280, avail);
+        wheelCx = wheelSize / 2; wheelCy = wheelSize / 2;
+
+        ['bgCanvas','outerRing','middleRing','centerCanvas'].forEach(id => {
+            const c = document.getElementById(id);
+            c.width  = wheelSize * wheelDPR;
+            c.height = wheelSize * wheelDPR;
+            c.style.width  = wheelSize + 'px';
+            c.style.height = wheelSize + 'px';
+            const ctx = c.getContext('2d');
+            ctx.setTransform(1,0,0,1,0,0);
+            ctx.scale(wheelDPR, wheelDPR);
+        });
+        container.style.width  = wheelSize + 'px';
+        container.style.height = wheelSize + 'px';
+
+        if (!wheelInited) {
+            const idx320pp = titerReactions.findIndex(x => x.label === '1:320 ++');
+            middleAngle = -(idx320pp / titerReactions.length) * Math.PI * 2;
+            setupWheelDrag();
+            wheelInited = true;
+        }
+        drawAllWheel();
+    }
+
+    function pc(r, a) { return [wheelCx + r * Math.cos(a), wheelCy + r * Math.sin(a)]; }
+
+    function drawVertText(ctx, text, r, angle, fs, color, bold, bg) {
+        ctx.save();
+        ctx.translate(wheelCx + r * Math.cos(angle), wheelCy + r * Math.sin(angle));
+        ctx.rotate(angle);
+        ctx.font = (bold ? '700 ' : '400 ') + fs + 'px "IBM Plex Mono",monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if (bg) {
+            const m = ctx.measureText(text);
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.rect(-m.width/2-3, -fs/2-2, m.width+6, fs+4); ctx.fill();
+        }
+        ctx.fillStyle = color; ctx.fillText(text, 0, 0);
+        ctx.restore();
+    }
+
+    function drawWheelBg() {
+        const ctx = document.getElementById('bgCanvas').getContext('2d');
+        const S = wheelSize; const cx = wheelCx; const cy = wheelCy;
+        ctx.clearRect(0, 0, S, S);
+        ctx.beginPath(); ctx.arc(cx,cy,S/2-1,0,Math.PI*2);
+        ctx.fillStyle='#f5f5f5'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx,cy,S/2-2,0,Math.PI*2); ctx.arc(cx,cy,S*0.39,0,Math.PI*2,true);
+        ctx.fillStyle='#ffffff'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx,cy,S*0.39,0,Math.PI*2); ctx.arc(cx,cy,S*0.10,0,Math.PI*2,true);
+        ctx.fillStyle='#ffffff'; ctx.fill();
+        [S/2-2, S*0.39, S*0.10].forEach((r,i) => {
+            ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+            ctx.strokeStyle = i===0?'#111':'#ccc'; ctx.lineWidth = i===0?1.5:1; ctx.stroke();
+        });
+        const tipY = cy - S/2 + 3;
+        ctx.beginPath(); ctx.moveTo(cx,tipY+22); ctx.lineTo(cx-9,tipY); ctx.lineTo(cx+9,tipY);
+        ctx.closePath(); ctx.fillStyle='#111'; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cx,tipY+22); ctx.lineTo(cx,cy-S*0.33);
+        ctx.strokeStyle='rgba(0,0,0,0.12)'; ctx.lineWidth=1;
+        ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    function drawWheelOuter(angle) {
+        const ctx = document.getElementById('outerRing').getContext('2d');
+        const S = wheelSize; const cx = wheelCx; const cy = wheelCy;
+        ctx.clearRect(0,0,S,S);
+        const outerR = S/2-4, innerR = S*0.39, midR = (outerR+innerR)/2;
+        const n = sensEML.length;
+        const fs = Math.max(9, Math.round(S*0.030));
+        for (let i=0; i<n; i++) {
+            const a = angle + (i/n)*Math.PI*2 - Math.PI/2;
+            const val = sensEML[i];
+            const is1000 = val===1000;
+            const big = val>=1000||val<15;
+            const tLen = is1000?22:big?14:8;
+            const [x1,y1]=pc(innerR+1,a); const [x2,y2]=pc(innerR+tLen,a);
+            ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+            ctx.strokeStyle = is1000?'#c00':'#999';
+            ctx.lineWidth = is1000?2:big?1.5:0.8; ctx.stroke();
+            if (is1000) {
+                ctx.beginPath(); ctx.arc(cx,cy,innerR+tLen+4,a-0.04,a+0.04);
+                ctx.strokeStyle='#c00'; ctx.lineWidth=2; ctx.stroke();
+            }
+            drawVertText(ctx, String(val), midR, a, fs, is1000?'#c00':'#111', is1000, is1000?'#fff0f0':'#f5f5f5');
+        }
+    }
+
+    function drawWheelMiddle(angle) {
+        const ctx = document.getElementById('middleRing').getContext('2d');
+        const S = wheelSize; const cx = wheelCx; const cy = wheelCy;
+        ctx.clearRect(0,0,S,S);
+        const outerR=S*0.385, innerR=S*0.10, midR=(outerR+innerR)/2;
+        const n = titerReactions.length;
+        const fs = Math.max(7, Math.round(S*0.026));
+        for (let i=0; i<n; i++) {
+            const a    = angle + (i/n)*Math.PI*2 - Math.PI/2;
+            const aNxt = angle + ((i+1)/n)*Math.PI*2 - Math.PI/2;
+            const aMid = (a+aNxt)/2;
+            const item = titerReactions[i];
+            const [x1,y1]=pc(innerR,a); const [x2,y2]=pc(outerR,a);
+            ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+            ctx.strokeStyle = item.isFirst?'#555':'#bbb';
+            ctx.lineWidth = item.isFirst?1.8:1; ctx.stroke();
+            ctx.save();
+            ctx.translate(cx+midR*Math.cos(aMid), cy+midR*Math.sin(aMid));
+            ctx.rotate(aMid);
+            ctx.font = '700 '+fs+'px "IBM Plex Mono",monospace';
+            ctx.textBaseline = 'middle';
+            const titreStr = item.titer;
+            const colonIdx = titreStr.indexOf(':');
+            const beforeColon = titreStr.slice(0, colonIdx);
+            const colon = ':';
+            const afterColon = titreStr.slice(colonIdx+1);
+            const reactStr = ' '+item.reaction;
+            const wColon = ctx.measureText(colon).width;
+            const wAfter = ctx.measureText(afterColon).width;
+            const colonX = -wColon/2;
+            ctx.textAlign='right'; ctx.fillStyle='#111'; ctx.fillText(beforeColon, colonX, 0);
+            ctx.textAlign='left';  ctx.fillText(colon, colonX, 0);
+            ctx.fillText(afterColon, colonX+wColon, 0);
+            ctx.fillStyle='#c00'; ctx.fillText(reactStr, colonX+wColon+wAfter+2, 0);
+            ctx.restore();
+        }
+        [S*0.385, S*0.10].forEach(r => {
+            ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+            ctx.strokeStyle='#ccc'; ctx.lineWidth=1; ctx.stroke();
+        });
+    }
+
+    function drawWheelCenter() {
+        const ctx = document.getElementById('centerCanvas').getContext('2d');
+        const S = wheelSize;
+        ctx.clearRect(0,0,S,S);
+        ctx.beginPath(); ctx.arc(wheelCx,wheelCy,S*0.10,0,Math.PI*2);
+        ctx.fillStyle='#fff'; ctx.fill();
+        ctx.strokeStyle='#ccc'; ctx.lineWidth=1; ctx.stroke();
+    }
+
+    function drawAllWheel() {
+        drawWheelBg(); drawWheelOuter(outerAngle); drawWheelMiddle(middleAngle); drawWheelCenter();
+    }
+
+    function setupWheelDrag() {
+        function drag(id, rMin, rMax, cb) {
+            const c = document.getElementById(id);
+            let on=false, last=0;
+            function xy(e){ const t=e.touches?e.touches[0]:e; return[t.clientX,t.clientY]; }
+            function ang(e){ const[ex,ey]=xy(e),rc=c.getBoundingClientRect(); return Math.atan2(ey-rc.top-wheelCy,ex-rc.left-wheelCx); }
+            function hit(e){ const[ex,ey]=xy(e),rc=c.getBoundingClientRect(),d=Math.hypot(ex-rc.left-wheelCx,ey-rc.top-wheelCy); return d>=rMin&&d<=rMax; }
+            function dn(e){ if(!hit(e))return; on=true; last=ang(e); if(e.cancelable)e.preventDefault(); }
+            function mv(e){ if(!on)return; const a=ang(e); let d=a-last; if(d>Math.PI)d-=Math.PI*2; if(d<-Math.PI)d+=Math.PI*2; last=a; cb(d); drawAllWheel(); if(e.cancelable)e.preventDefault(); }
+            function up(){ on=false; }
+            c.addEventListener('mousedown',dn);
+            c.addEventListener('touchstart',dn,{passive:false});
+            window.addEventListener('mousemove',mv);
+            window.addEventListener('touchmove',mv,{passive:false});
+            window.addEventListener('mouseup',up);
+            window.addEventListener('touchend',up);
+        }
+        drag('outerRing',  wheelSize*0.35, wheelSize/2,    d => { outerAngle  += d; });
+        drag('middleRing', wheelSize*0.09, wheelSize*0.39, d => { middleAngle += d; });
+    }
+    </script>
+</body>
+</html>
